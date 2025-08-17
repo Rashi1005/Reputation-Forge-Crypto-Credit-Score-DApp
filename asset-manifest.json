@@ -1,0 +1,15 @@
+{
+  "files": {
+    "main.css": "/Reputation-Forge-Crypto-Credit-Score-DApp/static/css/main.fd4c05dd.css",
+    "main.js": "/Reputation-Forge-Crypto-Credit-Score-DApp/static/js/main.7680a88a.js",
+    "static/js/453.670e15c7.chunk.js": "/Reputation-Forge-Crypto-Credit-Score-DApp/static/js/453.670e15c7.chunk.js",
+    "index.html": "/Reputation-Forge-Crypto-Credit-Score-DApp/index.html",
+    "main.fd4c05dd.css.map": "/Reputation-Forge-Crypto-Credit-Score-DApp/static/css/main.fd4c05dd.css.map",
+    "main.7680a88a.js.map": "/Reputation-Forge-Crypto-Credit-Score-DApp/static/js/main.7680a88a.js.map",
+    "453.670e15c7.chunk.js.map": "/Reputation-Forge-Crypto-Credit-Score-DApp/static/js/453.670e15c7.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.fd4c05dd.css",
+    "static/js/main.7680a88a.js"
+  ]
+}
