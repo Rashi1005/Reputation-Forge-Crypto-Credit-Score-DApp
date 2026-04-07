@@ -1,10 +1,13 @@
 const express = require('express');
 const cors = require('cors');
 require('dotenv').config();
+const db = require('./db');
+
 const app = express();
 app.use(express.json());
 app.use(cors());
-const scores = {};
+
+// ─── Pure logic (unchanged) ───────────────────────────────────────────────────
 
 function bonusPoints(activity, defi) {
   if (activity > 30 && defi > 40) return 67;
@@ -26,159 +29,185 @@ function seededRandom(seed) {
   };
 }
 
-//  Generate Transactions
 function generateTransactionsForWallet(wallet, walletScore) {
   const rand = seededRandom(wallet.toLowerCase());
   const types = ["transfer", "defi-repayment", "stake", "nft-purchase", "liquidity-add"];
-
   const minTx = walletScore > 800 ? 8 : walletScore > 600 ? 6 : 4;
   const maxTx = walletScore > 800 ? 12 : walletScore > 600 ? 10 : 7;
   const txCount = minTx + Math.floor(rand() * (maxTx - minTx + 1));
-
   const results = [];
   for (let i = 0; i < txCount; i++) {
     const type = types[Math.floor(rand() * types.length)];
     const baseValue = walletScore / 1000 * 5;
     const value = (baseValue + rand() * 2).toFixed(3);
-
-    const hash = "0x" + Math.floor(rand() * Number.MAX_SAFE_INTEGER)
-      .toString(16)
-      .padStart(12, "0") + "...";
+    const hash = "0x" + Math.floor(rand() * Number.MAX_SAFE_INTEGER).toString(16).padStart(12, "0") + "...";
     const from = wallet;
-    const to = "0x" + Math.floor(rand() * Number.MAX_SAFE_INTEGER)
-      .toString(16)
-      .padStart(8, "0") + "...";
-
+    const to = "0x" + Math.floor(rand() * Number.MAX_SAFE_INTEGER).toString(16).padStart(8, "0") + "...";
     const now = new Date();
     const daysAgo = Math.floor(rand() * 180);
     const txDate = new Date(now - daysAgo * 24 * 3600 * 1000);
-
-    results.push({hash, from, to, value,
-      date: txDate.toISOString().split("T")[0],type
-    });
+    results.push({ hash, from, to, value, date: txDate.toISOString().split("T")[0], type });
   }
   return results;
 }
 
-// Generate Breakdown 
 function generateBreakdownForWallet(wallet, walletScore) {
   const rand = seededRandom(wallet.toLowerCase());
   const round = (min, max) => Math.floor(rand() * (max - min + 1)) + min;
-  const scale = walletScore / 1000; 
-
+  const scale = walletScore / 1000;
   return {
-    transactionReliability: {
-      name: "Transaction Reliability",
-      score: round(15, Math.floor(25 * scale) + 20),
-      details: `Success Rate: ${round(85, 85 + Math.floor(15 * scale))}%`,
-      icon: "🔁",
-      color: "#34d399"
-    },
-    stakingConsistency: {
-      name: "Staking Consistency",
-      score: round(5, Math.floor(15 * scale) + 5),
-      details: `Staked for ${round(30, Math.floor(150 * scale))} days`,
-      icon: "🚀",
-      color: "#f97316"
-    },
-    loanRepayment: {
-      name: "Loan Repayment",
-      score: round(5, Math.floor(17 * scale) + 5),
-      details: `Repayment Ratio: ${round(75, 75 + Math.floor(25 * scale))}%`,
-      icon: "💰",
-      color: "#10b981"
-    },
-    liquidityProvision: {
-      name: "Liquidity Provision",
-      score: round(3, Math.floor(12 * scale) + 3),
-      details: `Provided liquidity in ${round(1, Math.max(1, Math.floor(6 * scale)))} pools`,
-      icon: "📈",
-      color: "#f43f5e"
-    },
-    walletAge: {
-      name: "Wallet Age",
-      score: round(5, Math.floor(12 * scale) + 5),
-      details: `Active for ${round(100, Math.floor(1200 * scale))} days`,
-      icon: "⏳",
-      color: "#3b82f6"
-    },
-    riskyBehavior: {
-      name: "Risky Behavior",
-      score: -round(0, Math.floor(10 * (1 - scale) + 1)),
-      details: `Detected ${round(0, Math.floor(3 * (1 - scale)))} risky actions`,
-      icon: "🎯",
-      color: "#ef4444"
-    }
+    transactionReliability: { name: "Transaction Reliability", score: round(15, Math.floor(25 * scale) + 20), details: `Success Rate: ${round(85, 85 + Math.floor(15 * scale))}%`, icon: "🔁", color: "#34d399" },
+    stakingConsistency: { name: "Staking Consistency", score: round(5, Math.floor(15 * scale) + 5), details: `Staked for ${round(30, Math.floor(150 * scale))} days`, icon: "🚀", color: "#f97316" },
+    loanRepayment: { name: "Loan Repayment", score: round(5, Math.floor(17 * scale) + 5), details: `Repayment Ratio: ${round(75, 75 + Math.floor(25 * scale))}%`, icon: "💰", color: "#10b981" },
+    liquidityProvision: { name: "Liquidity Provision", score: round(3, Math.floor(12 * scale) + 3), details: `Provided liquidity in ${round(1, Math.max(1, Math.floor(6 * scale)))} pools`, icon: "📈", color: "#f43f5e" },
+    walletAge: { name: "Wallet Age", score: round(5, Math.floor(12 * scale) + 5), details: `Active for ${round(100, Math.floor(1200 * scale))} days`, icon: "⏳", color: "#3b82f6" },
+    riskyBehavior: { name: "Risky Behavior", score: -round(0, Math.floor(10 * (1 - scale) + 1)), details: `Detected ${round(0, Math.floor(3 * (1 - scale)))} risky actions`, icon: "🎯", color: "#ef4444" }
   };
 }
 
-// POST Score 
-app.post('/score', (req, res) => {
-  const { wallet, activityScore, defiPoints } = req.body;
-  if (!wallet || !/^0x[a-fA-F0-9]{40}$/.test(wallet)) {
-    return res.status(400).json({ error: 'Please provide a valid Ethereum wallet address!' });
-  }
-  if (typeof activityScore !== 'number' || typeof defiPoints !== 'number') {
-    return res.status(400).json({ error: 'Activity and DeFi points must be numbers.' });
-  }
+// ─── ROUTES ──────────────────────────────────────────────────────────────────
 
-  const base = 381;
+// POST /score — Calculate & save to MySQL
+app.post('/score', async (req, res) => {
+  const { wallet, activityScore, defiPoints } = req.body;
+
+  if (!wallet || !/^0x[a-fA-F0-9]{40}$/.test(wallet))
+    return res.status(400).json({ error: 'Please provide a valid Ethereum wallet address!' });
+  if (typeof activityScore !== 'number' || typeof defiPoints !== 'number')
+    return res.status(400).json({ error: 'Activity and DeFi points must be numbers.' });
+
   const score = Math.floor(
-    base +
-    activityScore * 2.12 +
-    defiPoints * 3.21 +
-    bonusPoints(activityScore, defiPoints) +
-    (Math.random() * 41 + 7)
+    381 + activityScore * 2.12 + defiPoints * 3.21 +
+    bonusPoints(activityScore, defiPoints) + (Math.random() * 41 + 7)
   );
 
-  scores[wallet] = score;
+  try {
+    // 1. Upsert wallet via stored procedure
+    await db.query('CALL InsertOrGetWallet(?, @wid)', [wallet]);
+    const [[row]] = await db.query('SELECT @wid AS id');
+    const walletId = row.id;
 
-  // Warm‑load and store TX + breakdown
-  scores[`${wallet}_tx`] = generateTransactionsForWallet(wallet, score);
-  scores[`${wallet}_bd`] = generateBreakdownForWallet(wallet, score);
+    // 2. Insert score (triggers fire automatically)
+    await db.query(
+      'INSERT INTO credit_scores (wallet_id, score, activity_score, defi_points) VALUES (?, ?, ?, ?)',
+      [walletId, score, activityScore, defiPoints]
+    );
 
-  res.json({ score });
-});
+    // 3. Generate & save breakdown
+    const bd = generateBreakdownForWallet(wallet, score);
+    await db.query(
+      `INSERT INTO score_breakdown 
+        (wallet_id, tx_reliability, staking_consistency, loan_repayment, liquidity_provision, wallet_age, risky_behavior)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        walletId,
+        bd.transactionReliability.score,
+        bd.stakingConsistency.score,
+        bd.loanRepayment.score,
+        bd.liquidityProvision.score,
+        bd.walletAge.score,
+        bd.riskyBehavior.score < 0
+      ]
+    );
 
-// GET Score
-app.get('/score/:wallet', (req, res) => {
-  const val = scores[req.params.wallet];
-  if (val !== undefined) return res.json({ score: val });
-  res.status(404).json({ error: 'Score not found. Try scoring this wallet first.' });
-});
+    // 4. Generate & save transactions
+    const txs = generateTransactionsForWallet(wallet, score);
+    for (const tx of txs) {
+      await db.query(
+        `INSERT IGNORE INTO transactions (wallet_id, tx_hash, from_address, to_address, value, tx_type, tx_date)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
+        [walletId, tx.hash, tx.from, tx.to, tx.value, tx.type, tx.date]
+      );
+    }
 
-// Leaderboard 
-app.get('/leaderboard', (req, res) => {
-  const leaderboard = Object.entries(scores)
-    .filter(([k]) => !k.includes('_')) 
-    .map(([wallet, score]) => ({ wallet, score }))
-    .sort((a, b) => b.score - a.score)
-    .slice(0, 5);
-  res.json(leaderboard);
-});
-
-// Transactions
-app.get('/transactions/:wallet', (req, res) => {
-  const wallet = req.params.wallet;
-  if (!/^0x[a-fA-F0-9]{40}$/.test(wallet)) {
-    return res.status(400).json({ error: 'Invalid wallet address' });
+    res.json({ score });
+  } catch (err) {
+    console.error('DB Error:', err);
+    res.status(500).json({ error: 'Database error', details: err.message });
   }
-  if (scores[`${wallet}_tx`]) return res.json(scores[`${wallet}_tx`]);
-  const walletScore = scores[wallet] || 500;
-  const txs = generateTransactionsForWallet(wallet, walletScore);
-  return res.json(txs);
 });
 
-// Breakdown 
-app.get('/breakdown/:wallet', (req, res) => {
+// GET /score/:wallet — Latest score from MySQL
+app.get('/score/:wallet', async (req, res) => {
   const wallet = req.params.wallet;
-  if (!/^0x[a-fA-F0-9]{40}$/.test(wallet)) {
-    return res.status(400).json({ error: 'Invalid wallet address' });
+  try {
+    const [rows] = await db.query(
+      `SELECT cs.score, cs.created_at FROM credit_scores cs
+       JOIN wallets w ON cs.wallet_id = w.id
+       WHERE w.address = ? ORDER BY cs.created_at DESC LIMIT 1`,
+      [wallet]
+    );
+    if (rows.length === 0) return res.status(404).json({ error: 'Score not found. Try scoring this wallet first.' });
+    res.json({ score: rows[0].score });
+  } catch (err) {
+    res.status(500).json({ error: 'Database error', details: err.message });
   }
-  if (scores[`${wallet}_bd`]) return res.json(scores[`${wallet}_bd`]);
-  const walletScore = scores[wallet] || 500;
-  const bd = generateBreakdownForWallet(wallet, walletScore);
-  return res.json(bd);
+});
+
+// GET /leaderboard — Top 5 from MySQL via stored procedure
+app.get('/leaderboard', async (req, res) => {
+  try {
+    const [results] = await db.query('CALL GetLeaderboard(5)');
+    const rows = results[0];
+    res.json(rows.map(r => ({ wallet: r.wallet, score: r.top_score })));
+  } catch (err) {
+    res.status(500).json({ error: 'Database error', details: err.message });
+  }
+});
+
+// GET /transactions/:wallet — From MySQL
+app.get('/transactions/:wallet', async (req, res) => {
+  const wallet = req.params.wallet;
+  if (!/^0x[a-fA-F0-9]{40}$/.test(wallet))
+    return res.status(400).json({ error: 'Invalid wallet address' });
+  try {
+    const [rows] = await db.query(
+      `SELECT t.tx_hash AS hash, t.from_address AS \`from\`, t.to_address AS \`to\`,
+              t.value, t.tx_type AS type, t.tx_date AS date
+       FROM transactions t JOIN wallets w ON t.wallet_id = w.id
+       WHERE w.address = ? ORDER BY t.tx_date DESC`,
+      [wallet]
+    );
+    if (rows.length === 0) {
+      // Wallet not scored yet — return generated mock
+      const mockScore = 500;
+      return res.json(generateTransactionsForWallet(wallet, mockScore));
+    }
+    res.json(rows);
+  } catch (err) {
+    res.status(500).json({ error: 'Database error', details: err.message });
+  }
+});
+
+// GET /breakdown/:wallet — From MySQL
+app.get('/breakdown/:wallet', async (req, res) => {
+  const wallet = req.params.wallet;
+  if (!/^0x[a-fA-F0-9]{40}$/.test(wallet))
+    return res.status(400).json({ error: 'Invalid wallet address' });
+  try {
+    const [rows] = await db.query(
+      `SELECT sb.* FROM score_breakdown sb
+       JOIN wallets w ON sb.wallet_id = w.id
+       WHERE w.address = ? ORDER BY sb.id DESC LIMIT 1`,
+      [wallet]
+    );
+    if (rows.length === 0) {
+      const mockScore = 500;
+      return res.json(generateBreakdownForWallet(wallet, mockScore));
+    }
+    const r = rows[0];
+    // Return in same shape as before so frontend doesn't break
+    res.json({
+      transactionReliability: { name: "Transaction Reliability", score: r.tx_reliability, icon: "🔁", color: "#34d399" },
+      stakingConsistency:     { name: "Staking Consistency",     score: r.staking_consistency, icon: "🚀", color: "#f97316" },
+      loanRepayment:          { name: "Loan Repayment",          score: r.loan_repayment, icon: "💰", color: "#10b981" },
+      liquidityProvision:     { name: "Liquidity Provision",     score: r.liquidity_provision, icon: "📈", color: "#f43f5e" },
+      walletAge:              { name: "Wallet Age",              score: r.wallet_age, icon: "⏳", color: "#3b82f6" },
+      riskyBehavior:          { name: "Risky Behavior",          score: r.risky_behavior ? -5 : 0, icon: "🎯", color: "#ef4444" }
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Database error', details: err.message });
+  }
 });
 
 const PORT = process.env.PORT || 5000;
