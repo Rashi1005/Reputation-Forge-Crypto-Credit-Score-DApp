@@ -7,6 +7,8 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
+const WALLET_REGEX = /^0x[a-fA-F0-9]{40}$/;
+
 // ─── Pure logic (unchanged) ───────────────────────────────────────────────────
 
 function bonusPoints(activity, defi) {
@@ -158,7 +160,7 @@ app.get('/leaderboard', async (req, res) => {
 // GET /transactions/:wallet — From MySQL
 app.get('/transactions/:wallet', async (req, res) => {
   const wallet = req.params.wallet;
-  if (!/^0x[a-fA-F0-9]{40}$/.test(wallet))
+  if (!WALLET_REGEX.test(wallet))
     return res.status(400).json({ error: 'Invalid wallet address' });
   try {
     const [rows] = await db.query(
@@ -182,7 +184,7 @@ app.get('/transactions/:wallet', async (req, res) => {
 // GET /breakdown/:wallet — From MySQL
 app.get('/breakdown/:wallet', async (req, res) => {
   const wallet = req.params.wallet;
-  if (!/^0x[a-fA-F0-9]{40}$/.test(wallet))
+  if (!WALLET_REGEX.test(wallet))
     return res.status(400).json({ error: 'Invalid wallet address' });
   try {
     const [rows] = await db.query(
@@ -205,6 +207,125 @@ app.get('/breakdown/:wallet', async (req, res) => {
       walletAge:              { name: "Wallet Age",              score: r.wallet_age, icon: "⏳", color: "#3b82f6" },
       riskyBehavior:          { name: "Risky Behavior",          score: r.risky_behavior ? -5 : 0, icon: "🎯", color: "#ef4444" }
     });
+  } catch (err) {
+    res.status(500).json({ error: 'Database error', details: err.message });
+  }
+});
+
+// GET /stats/:wallet — Aggregate wallet stats via stored procedure
+app.get('/stats/:wallet', async (req, res) => {
+  const wallet = req.params.wallet;
+  if (!WALLET_REGEX.test(wallet)) {
+    return res.status(400).json({ error: 'Invalid wallet address' });
+  }
+
+  try {
+    const [results] = await db.query('CALL GetWalletStats(?)', [wallet]);
+    const rows = results[0] || [];
+
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Wallet not found' });
+    }
+
+    const stats = rows[0];
+    if (stats.total_attempts === 0) {
+      return res.status(404).json({ error: 'No score history for this wallet yet' });
+    }
+
+    res.json({
+      wallet: stats.address,
+      highestScoreEver: Number(stats.highest_score_ever),
+      averageScore: Number(stats.average_score),
+      totalAttempts: Number(stats.total_attempts),
+      firstSeenDate: stats.first_seen_date,
+      lastScoredDate: stats.last_scored_date
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Database error', details: err.message });
+  }
+});
+
+// GET /rank/:wallet — Global rank and percentile for a wallet
+app.get('/rank/:wallet', async (req, res) => {
+  const wallet = req.params.wallet;
+  if (!WALLET_REGEX.test(wallet)) {
+    return res.status(400).json({ error: 'Invalid wallet address' });
+  }
+
+  try {
+    const [rows] = await db.query(
+      `WITH wallet_scores AS (
+         SELECT w.id AS wallet_id, w.address, MAX(cs.score) AS highest_score
+         FROM wallets w
+         JOIN credit_scores cs ON cs.wallet_id = w.id
+         GROUP BY w.id, w.address
+       ), ranked_wallets AS (
+         SELECT
+           wallet_id,
+           address,
+           highest_score,
+           RANK() OVER (ORDER BY highest_score DESC) AS score_rank,
+           PERCENT_RANK() OVER (ORDER BY highest_score DESC) AS score_percent_rank
+         FROM wallet_scores
+       )
+       SELECT
+         address,
+         highest_score,
+         score_rank,
+         ROUND(score_percent_rank * 100, 2) AS percentile
+       FROM ranked_wallets
+       WHERE address = ?`,
+      [wallet]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'Wallet has no ranking yet. Add at least one score first.' });
+    }
+
+    const rankRow = rows[0];
+    res.json({
+      wallet: rankRow.address,
+      highestScore: Number(rankRow.highest_score),
+      rank: Number(rankRow.score_rank),
+      percentile: Number(rankRow.percentile)
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Database error', details: err.message });
+  }
+});
+
+// GET /trend/:wallet — Monthly score progression for line chart
+app.get('/trend/:wallet', async (req, res) => {
+  const wallet = req.params.wallet;
+  if (!WALLET_REGEX.test(wallet)) {
+    return res.status(400).json({ error: 'Invalid wallet address' });
+  }
+
+  try {
+    const [rows] = await db.query(
+      `SELECT
+         DATE_FORMAT(cs.created_at, '%Y-%m') AS month,
+         ROUND(AVG(cs.score), 2) AS avg_score,
+         MAX(cs.score) AS max_score,
+         COUNT(*) AS attempts
+       FROM credit_scores cs
+       JOIN wallets w ON cs.wallet_id = w.id
+       WHERE w.address = ?
+       GROUP BY DATE_FORMAT(cs.created_at, '%Y-%m')
+       ORDER BY month ASC`,
+      [wallet]
+    );
+
+    if (rows.length === 0) {
+      return res.status(404).json({ error: 'No trend data for this wallet yet' });
+    }
+
+    res.json(rows.map((r) => ({
+      month: r.month,
+      avgScore: Number(r.avg_score),
+      maxScore: Number(r.max_score),
+      attempts: Number(r.attempts)
+    })));
   } catch (err) {
     res.status(500).json({ error: 'Database error', details: err.message });
   }

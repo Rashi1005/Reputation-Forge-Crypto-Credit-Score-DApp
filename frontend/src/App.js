@@ -18,6 +18,8 @@ export default function App() {
   const [leaderboard, setLeaderboard] = useState([]);
   const [scoreBreakdown, setScoreBreakdown] = useState(null);
   const [historicalData, setHistoricalData] = useState([]);
+  const [walletStats, setWalletStats] = useState(null);
+  const [rankInfo, setRankInfo] = useState(null);
   const [transactions, setTransactions] = useState([]);
   const [onChainMetrics, setOnChainMetrics] = useState({
     totalTransactions: 0,
@@ -75,6 +77,22 @@ export default function App() {
     return history;
   }
 
+  function mapTrendToChartData(trendRows) {
+    if (!Array.isArray(trendRows) || trendRows.length === 0) return [];
+    return trendRows.map((row) => ({
+      name: row.month,
+      score: Math.round(Number(row.avgScore ?? row.avg_score ?? 0)),
+    }));
+  }
+
+  function getDaysSince(dateValue) {
+    if (!dateValue) return 0;
+    const parsed = new Date(dateValue);
+    if (Number.isNaN(parsed.getTime())) return 0;
+    const diffMs = Date.now() - parsed.getTime();
+    return Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
+  }
+
   async function handleSubmit(e) {
     e.preventDefault();
     setError("");
@@ -83,6 +101,8 @@ export default function App() {
     setTransactions([]);
     setScoreBreakdown(null);
     setHistoricalData([]);
+    setWalletStats(null);
+    setRankInfo(null);
     setShowTxHistory(false);
 
     if (!/^0x[a-fA-F0-9]{40}$/.test(wallet)) {
@@ -109,20 +129,45 @@ export default function App() {
       }
       setScore(data.score);
 
-      const breakdownResp = await fetch(`http://localhost:5000/breakdown/${wallet}`);
-      setScoreBreakdown(await breakdownResp.json());
+      const [breakdownResp, txResp, statsResp, rankResp, trendResp] = await Promise.all([
+        fetch(`http://localhost:5000/breakdown/${wallet}`),
+        fetch(`http://localhost:5000/transactions/${wallet}`),
+        fetch(`http://localhost:5000/stats/${wallet}`),
+        fetch(`http://localhost:5000/rank/${wallet}`),
+        fetch(`http://localhost:5000/trend/${wallet}`),
+      ]);
 
-      const txResp = await fetch(`http://localhost:5000/transactions/${wallet}`);
+      const breakdownData = await breakdownResp.json();
       const txData = await txResp.json();
+      setScoreBreakdown(breakdownData);
       setTransactions(txData);
+
+      let stakingDays = 0;
+
+      if (statsResp.ok) {
+        const statsData = await statsResp.json();
+        setWalletStats(statsData);
+        stakingDays = getDaysSince(statsData.firstSeenDate);
+      }
 
       setOnChainMetrics({
         totalTransactions: txData.length,
-        stakingDays: 60,
+        stakingDays,
         defiRepayments: txData.filter(tx => tx.type === 'defi-repayment').length
       });
 
-      setHistoricalData(generateMockHistoricalScores());
+      if (rankResp.ok) {
+        setRankInfo(await rankResp.json());
+      }
+
+      if (trendResp.ok) {
+        const trendRows = await trendResp.json();
+        const chartData = mapTrendToChartData(trendRows);
+        setHistoricalData(chartData.length > 0 ? chartData : generateMockHistoricalScores());
+      } else {
+        setHistoricalData(generateMockHistoricalScores());
+      }
+
       fetchLeaderboard();
       setCurrentPage("dashboard");
     } catch (err) {
@@ -224,6 +269,25 @@ export default function App() {
             <div>Staking: {onChainMetrics.stakingDays} days</div>
             <div>DeFi Repayments: {onChainMetrics.defiRepayments}</div>
           </div>
+
+          {(walletStats || rankInfo) && (
+            <div className="metrics-bar" style={{ marginTop: 12 }}>
+              {walletStats && (
+                <>
+                  <div>Highest: {walletStats.highestScoreEver}</div>
+                  <div>Average: {Math.round(walletStats.averageScore)}</div>
+                  <div>Attempts: {walletStats.totalAttempts}</div>
+                </>
+              )}
+              {rankInfo && (
+                <>
+                  <div>Global Rank: #{rankInfo.rank}</div>
+                  <div>Percentile: {rankInfo.percentile}%</div>
+                </>
+              )}
+            </div>
+          )}
+
           <h3>Breakdown</h3>
           <div className="metric-cards">
             {scoreBreakdown &&
