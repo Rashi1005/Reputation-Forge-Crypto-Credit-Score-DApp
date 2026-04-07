@@ -1,4 +1,4 @@
-body {
+.dashboard-root {
   min-height: 100vh;
   background: linear-gradient(120deg, #243b55 0%, #141e30 100%);
   display: flex;
