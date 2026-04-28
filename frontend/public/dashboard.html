@@ -1535,6 +1535,100 @@
       font: 400 14px 'Inter';
     }
 
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(5,10,25,0.85) 0%, rgba(10,20,40,0.75) 100%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .hero-title {
+      color: #ffffff;
+    }
+
+    .gradient-text {
+      color: #f97316;
+      font-style: italic;
+      background: none;
+      -webkit-text-fill-color: #f97316;
+      animation: none;
+    }
+
+    .hero-sub {
+      color: rgba(255,255,255,0.85);
+    }
+
+    .hstat span {
+      color: rgba(255,255,255,0.78);
+    }
+
+    .sidebar-logout-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #dc2626;
+      color: #ffffff;
+      font: 700 13px 'Inter';
+      cursor: pointer;
+    }
+
+    .sidebar-logout-btn:hover {
+      background: #b91c1c;
+      box-shadow: 0 10px 24px rgba(220, 38, 38, 0.35);
+    }
+
+    .tier-pill {
+      margin-top: 16px;
+    }
+
+    .sparkline-wrap {
+      height: 220px;
+    }
+
+    .insight-pills {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.55rem;
+      margin-top: 0.8rem;
+    }
+
+    .insight-pill {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.55rem;
+      padding: 0.7rem 0.8rem;
+      border-radius: 10px;
+      border-left: 3px solid #06b6d4;
+      border-top: 1px solid rgba(6, 182, 212, 0.22);
+      border-right: 1px solid rgba(6, 182, 212, 0.22);
+      border-bottom: 1px solid rgba(6, 182, 212, 0.22);
+      background: rgba(15, 23, 42, 0.9);
+      color: #ffffff;
+    }
+
+    .insight-pill-icon {
+      font-size: 14px;
+      line-height: 1.3;
+      margin-top: 1px;
+      flex-shrink: 0;
+    }
+
+    body.app-mode #mainNav {
+      display: none;
+    }
+
+    body.app-mode #appPage {
+      padding-top: 0;
+    }
+
     html {
       scroll-behavior: smooth;
     }
@@ -1607,6 +1701,162 @@
       color: #f8fafc;
       font-style: italic;
       line-height: 1.6;
+    }
+
+    .quote-card {
+      width: 100%;
+      margin-top: 1rem;
+      padding: 1rem 1rem 1.1rem;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.96), rgba(15, 23, 42, 0.88));
+      border: 1px solid rgba(0, 245, 212, 0.14);
+      box-shadow: inset 0 0 0 1px rgba(0, 245, 212, 0.04);
+    }
+
+    .quote-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .quote-kicker {
+      font: 700 11px 'Inter';
+      color: #67e8f9;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .quote-type {
+      padding: 0.24rem 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 245, 212, 0.18);
+      background: rgba(0, 245, 212, 0.08);
+      color: #99f6e4;
+      font: 700 10px 'JetBrains Mono';
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .quote-text {
+      color: #f8fafc;
+      line-height: 1.7;
+      font-style: italic;
+      font-size: 0.98rem;
+    }
+
+    .sparkline-card {
+      width: 100%;
+      margin-top: 1rem;
+      border-radius: 16px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(249, 115, 22, 0.12);
+      padding: 0.95rem 0.95rem 1rem;
+    }
+
+    .sparkline-wrap {
+      position: relative;
+      height: 200px;
+    }
+
+    .sparkline-wrap canvas {
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .sparkline-dot {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      width: 10px;
+      height: 10px;
+      transform: translateY(-50%);
+      border-radius: 999px;
+      background: #f97316;
+      box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.8);
+      animation: sparkPulse 1.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .sparkline-empty {
+      position: absolute;
+      left: 50%;
+      bottom: 6px;
+      transform: translateX(-50%);
+      color: #94a3b8;
+      font: 500 12px 'Inter';
+      text-align: center;
+      max-width: 92%;
+    }
+
+    .chart-legend-inline {
+      display: flex;
+      justify-content: center;
+      gap: 1.2rem;
+      padding: 0 0 0.35rem;
+      color: #cbd5e1;
+      font: 600 12px 'Inter';
+    }
+
+    .chart-legend-inline span {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      display: inline-block;
+    }
+
+    .legend-you { background: #f97316; box-shadow: 0 0 10px rgba(249, 115, 22, 0.45); }
+    .legend-community { background: #00f5d4; box-shadow: 0 0 10px rgba(0, 245, 212, 0.35); }
+
+    .insight-details {
+      width: 100%;
+      margin-top: 0.85rem;
+      border-radius: 16px;
+      border: 1px solid rgba(0, 245, 212, 0.12);
+      background: rgba(15, 23, 42, 0.65);
+      padding: 0.75rem 0.9rem;
+    }
+
+    .insight-details summary {
+      cursor: pointer;
+      list-style: none;
+      color: #67e8f9;
+      font: 700 12px 'Inter';
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .insight-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .insight-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      margin-top: 0.8rem;
+    }
+
+    .insight-pill {
+      padding: 0.55rem 0.75rem;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 245, 212, 0.22);
+      background: rgba(0, 245, 212, 0.06);
+      color: #dffcf8;
+      font: 500 12px 'Inter';
+      line-height: 1.45;
+    }
+
+    .insight-pill strong {
+      color: #67e8f9;
+      margin-right: 0.35rem;
     }
 
     .insight-mark {
@@ -2025,6 +2275,11 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    @keyframes sparkPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(249, 115, 22, 0.65); transform: translateY(-50%) scale(1); }
+      50% { box-shadow: 0 0 0 10px rgba(249, 115, 22, 0); transform: translateY(-50%) scale(1.08); }
+    }
+
     @keyframes valueGrow {
       from { transform: scaleX(0); }
       to { transform: scaleX(1); }
@@ -2106,6 +2361,10 @@
       }
 
       .compare-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .insight-pills {
         grid-template-columns: 1fr;
       }
 
@@ -2368,6 +2627,7 @@
 
       <div class="sidebar-bottom">
         <button class="sidebar-collapse-btn" onclick="toggleSidebar()">←</button>
+        <button class="sidebar-logout-btn" onclick="handleLogout()">⏻ Logout</button>
         <p class="sidebar-version">v2.0 · MySQL 8.0</p>
       </div>
     </aside>
@@ -2392,9 +2652,22 @@
             <article class="glass-panel center-panel">
               <div class="meter-wrap" id="meterWrap"></div>
               <div class="tier-pill" id="tierPill">EXCELLENT</div>
-              <div class="forge-insight-card" id="forgeInsight">
-                <span class="insight-mark">✦</span>
-                <p id="forgeInsightText">Your Forge Intelligence will appear after scoring the wallet.</p>
+              <div class="quote-card" id="quoteCard">
+                <div class="quote-card-header">
+                  <span class="quote-kicker">Personalized Insight</span>
+                  <span class="quote-type" id="quoteType">LIVE</span>
+                </div>
+                <p class="quote-text" id="forgeInsightText">Your Forge Intelligence will appear after scoring the wallet.</p>
+              </div>
+              <div class="sparkline-card">
+                <div class="chart-card-header">
+                  <h2 class="chart-title">Your Score Trend</h2>
+                </div>
+                <div class="sparkline-wrap">
+                  <canvas id="sparklineCanvas" height="220"></canvas>
+                  <span class="sparkline-dot" id="sparklineDot" style="display: none;"></span>
+                  <div class="sparkline-empty" id="sparklineEmpty" style="display: none;">Forge again to see your trend evolve</div>
+                </div>
               </div>
             </article>
 
@@ -2447,6 +2720,18 @@
               <canvas id="lineChartCanvas"></canvas>
             </div>
           </div>
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <h2 class="chart-title">Your Score vs. Community Average</h2>
+            </div>
+            <div class="chart-canvas-wrap">
+              <canvas id="communityTrendCanvas"></canvas>
+            </div>
+            <div class="chart-legend-inline">
+              <span><i class="legend-dot legend-you"></i>You</span>
+              <span><i class="legend-dot legend-community"></i>Community Avg</span>
+            </div>
+          </div>
         </section>
 
         <!-- Breakdown Tab -->
@@ -2467,6 +2752,10 @@
               </svg>
               <div class="factor-grid" id="factorGrid"></div>
               <div class="radar-tooltip" id="radarTooltip" aria-live="polite"></div>
+              <details class="insight-details" id="breakdownInsightsDetails">
+                <summary>What This Means</summary>
+                <div class="insight-pills" id="breakdownInsights"></div>
+              </details>
             </div>
           </div>
         </section>
@@ -2608,6 +2897,10 @@
     let breakdown = {};
     let auditRows = [];
     let compareResults = { A: null, B: null };
+    let walletInsight = null;
+    let trendComparison = [];
+    let sparklineChartInst = null;
+    let communityTrendChartInst = null;
 
     // ════════════════════════════════════════ UTILITIES ════════════════════════════════════════
 
@@ -2792,6 +3085,10 @@
     }
 
     function buildInsightText() {
+      if (walletInsight?.quote) {
+        return walletInsight.quote;
+      }
+
       if (!transactions.length) {
         return 'Your Forge Intelligence will sharpen after a few more on-chain actions.';
       }
@@ -2807,6 +3104,281 @@
       const factorText = topFactor ? topFactor.label.toLowerCase() : 'wallet discipline';
 
       return `You've added liquidity ${liquidityCount} times and repaid ${repayCount} DeFi loans — your ${factorText} is your strongest asset.`;
+    }
+
+    function renderPersonalizedQuote() {
+      const quoteText = document.getElementById('forgeInsightText');
+      const quoteType = document.getElementById('quoteType');
+      if (quoteText) quoteText.textContent = buildInsightText();
+      if (quoteType) quoteType.textContent = walletInsight?.quoteType ? walletInsight.quoteType.replace(/_/g, ' ').toUpperCase() : 'LIVE';
+    }
+
+    function renderOverviewSparkline() {
+      const canvas = document.getElementById('sparklineCanvas');
+      const emptyState = document.getElementById('sparklineEmpty');
+      const dot = document.getElementById('sparklineDot');
+      if (!canvas) return;
+
+      if (sparklineChartInst) sparklineChartInst.destroy();
+
+      if (!scoreHistory.length) {
+        if (emptyState) emptyState.style.display = 'block';
+        if (dot) dot.style.display = 'none';
+        return;
+      }
+
+      const singlePoint = scoreHistory.length === 1;
+      const labels = scoreHistory.map((item) => {
+        const date = new Date(item.date);
+        if (Number.isNaN(date.getTime())) return 'N/A';
+        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      });
+      const ctx = canvas.getContext('2d');
+      const gradient = ctx.createLinearGradient(0, 0, 0, 220);
+      gradient.addColorStop(0, 'rgba(249, 115, 22, 0.42)');
+      gradient.addColorStop(1, 'rgba(249, 115, 22, 0)');
+
+      sparklineChartInst = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Score',
+            data: scoreHistory.map((item) => item.score),
+            borderColor: '#f97316',
+            backgroundColor: gradient,
+            borderWidth: 2.5,
+            pointRadius: singlePoint ? 6 : 4,
+            pointHoverRadius: 7,
+            pointBackgroundColor: '#0a0f1e',
+            pointBorderColor: '#f97316',
+            pointBorderWidth: 2,
+            tension: 0.4,
+            fill: true,
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          animation: { duration: 1000, easing: 'easeOutCubic' },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(30,41,59,0.96)',
+              borderColor: '#f97316',
+              borderWidth: 1,
+              titleColor: '#e2e8f0',
+              bodyColor: '#f8fafc',
+              displayColors: false,
+              callbacks: {
+                title: (items) => items[0].label,
+                label: (item) => `Score: ${Math.round(Number(item.raw || 0))}`,
+              },
+            },
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(255,255,255,0.06)', borderDash: [4, 4] },
+              ticks: { color: '#94a3b8', maxRotation: 0, autoSkip: true, maxTicksLimit: 6 },
+            },
+            y: {
+              min: 300,
+              max: 900,
+              grid: { color: 'rgba(255,255,255,0.06)', borderDash: [4, 4] },
+              ticks: { color: '#94a3b8', stepSize: 150 },
+            },
+          },
+        },
+        plugins: [{
+          id: 'sparklineCrosshair',
+          afterDraw(chart) {
+            const active = chart.tooltip?.getActiveElements?.() || [];
+            if (!active.length) return;
+            const { ctx: chartCtx, chartArea } = chart;
+            const x = active[0].element.x;
+            chartCtx.save();
+            chartCtx.strokeStyle = 'rgba(249,115,22,0.35)';
+            chartCtx.setLineDash([5, 5]);
+            chartCtx.beginPath();
+            chartCtx.moveTo(x, chartArea.top);
+            chartCtx.lineTo(x, chartArea.bottom);
+            chartCtx.stroke();
+            chartCtx.restore();
+          },
+        }],
+      });
+
+      if (emptyState) emptyState.style.display = singlePoint ? 'block' : 'none';
+      if (dot) dot.style.display = singlePoint ? 'block' : 'none';
+    }
+
+    function renderCommunityTrendChart() {
+      const canvas = document.getElementById('communityTrendCanvas');
+      if (!canvas) return;
+
+      if (communityTrendChartInst) communityTrendChartInst.destroy();
+
+      if (!trendComparison.length) return;
+
+      const labels = trendComparison.map((row) => {
+        const parsed = new Date(`${row.month}-01`);
+        if (Number.isNaN(parsed.getTime())) return row.month;
+        return parsed.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+      });
+
+      const userValues = trendComparison.map((row) => Number(row.userScore));
+      const communityValues = trendComparison.map((row) => Number(row.communityAvg));
+      const allValues = [...userValues, ...communityValues].filter((value) => Number.isFinite(value));
+      const minData = allValues.length ? Math.min(...allValues) : 300;
+      const maxData = allValues.length ? Math.max(...allValues) : 900;
+      const yMin = Math.max(300, Math.floor((minData - 50) / 10) * 10);
+      const yMax = Math.min(900, Math.ceil((maxData + 50) / 10) * 10);
+
+      const ctx = canvas.getContext('2d');
+      const userGradient = ctx.createLinearGradient(0, 0, 0, 300);
+      userGradient.addColorStop(0, 'rgba(249, 115, 22, 0.32)');
+      userGradient.addColorStop(1, 'rgba(249, 115, 22, 0)');
+
+      communityTrendChartInst = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Your Score',
+              data: userValues,
+              borderColor: '#f97316',
+              backgroundColor: userGradient,
+              borderWidth: 2.5,
+              pointRadius: 4,
+              pointHoverRadius: 7,
+              pointBackgroundColor: '#0a0f1e',
+              pointBorderColor: '#f97316',
+              pointBorderWidth: 2,
+              tension: 0.35,
+              fill: false,
+            },
+            {
+              label: 'Community Avg',
+              data: communityValues,
+              borderColor: '#00f5d4',
+              borderDash: [8, 6],
+              borderWidth: 2.5,
+              pointRadius: 3,
+              pointHoverRadius: 6,
+              pointBackgroundColor: '#0a0f1e',
+              pointBorderColor: '#00f5d4',
+              pointBorderWidth: 2,
+              tension: 0.35,
+              fill: false,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(30,41,59,0.96)',
+              borderColor: '#f97316',
+              borderWidth: 1,
+              titleColor: '#e2e8f0',
+              bodyColor: '#f8fafc',
+              bodyFont: { family: 'Inter', size: 12, weight: '600' },
+              padding: 14,
+              cornerRadius: 12,
+              displayColors: true,
+              callbacks: {
+                title: (items) => items[0].label,
+                label: (context) => `${context.dataset.label}: ${Math.round(Number(context.raw || 0))}`,
+                footer: (items) => {
+                  const you = items.find((item) => item.dataset.label === 'Your Score');
+                  const community = items.find((item) => item.dataset.label === 'Community Avg');
+                  const youValue = Math.round(Number(you?.raw ?? 0));
+                  const communityValue = Math.round(Number(community?.raw ?? 0));
+                  return `Your Score: ${youValue} | Community Avg: ${communityValue}`;
+                },
+              },
+            },
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(255,255,255,0.06)', borderDash: [4, 4] },
+              ticks: { color: '#94a3b8' },
+            },
+            y: {
+              min: yMin,
+              max: yMax,
+              grid: { color: 'rgba(255,255,255,0.06)', borderDash: [4, 4] },
+              ticks: { color: '#94a3b8', stepSize: 150 },
+            },
+          },
+        },
+      });
+    }
+
+    function renderBreakdownInsights() {
+      const container = document.getElementById('breakdownInsights');
+      const details = document.getElementById('breakdownInsightsDetails');
+      if (!container || !details) return;
+
+      const insights = Array.isArray(breakdown?.insights) && breakdown.insights.length
+        ? breakdown.insights
+        : [
+            {
+              metric: 'TX Reliability',
+              icon: Number(breakdown?.transactionReliability?.score || 0) >= 25 ? '✅' : '⚠️',
+              text: Number(breakdown?.transactionReliability?.score || 0) >= 25
+                ? 'Strong — transactions rarely fail'
+                : 'Transaction reliability is still maturing',
+            },
+            {
+              metric: 'Staking',
+              icon: Number(breakdown?.stakingConsistency?.score || 0) < 10 ? '⚠️' : '✅',
+              text: Number(breakdown?.stakingConsistency?.score || 0) < 10
+                ? 'Low staking — consider locking assets for trust'
+                : 'Healthy staking activity supports trust',
+            },
+            {
+              metric: 'Loan Repayment',
+              icon: Number(breakdown?.loanRepayment?.score || 0) > 10 ? '✅' : '⚠️',
+              text: Number(breakdown?.loanRepayment?.score || 0) > 10
+                ? 'Reliable repayer — DeFi protocols will trust you'
+                : 'Repayment behavior is limited',
+            },
+            {
+              metric: 'Liquidity',
+              icon: Number(breakdown?.liquidityProvision?.score || 0) < 10 ? '⚠️' : '✅',
+              text: Number(breakdown?.liquidityProvision?.score || 0) < 10
+                ? 'Low liquidity activity — add to pools to boost score'
+                : 'Liquidity contribution is healthy',
+            },
+            {
+              metric: 'Wallet Age',
+              icon: Number(breakdown?.walletAge?.score || 0) < 10 ? 'ℹ️' : '✅',
+              text: Number(breakdown?.walletAge?.score || 0) < 10
+                ? 'Newer wallet — age builds credibility over time'
+                : 'Wallet tenure supports credibility',
+            },
+            {
+              metric: 'Risk Score',
+              icon: Number(breakdown?.riskyBehavior?.score || 0) === 0 ? '🛡️' : '⚠️',
+              text: Number(breakdown?.riskyBehavior?.score || 0) === 0
+                ? 'Clean record — zero risky behavior flagged'
+                : 'Risk behavior detected on-chain',
+            },
+          ];
+
+      container.innerHTML = insights.map((insight) => `
+        <div class="insight-pill">
+          <span class="insight-pill-icon">${insight.icon || 'ℹ️'}</span>
+          <div><strong>${insight.metric}</strong>${insight.text}</div>
+        </div>
+      `).join('');
+      details.style.display = insights.length ? 'block' : 'none';
     }
 
     function hideRadarTooltip() {
@@ -3007,8 +3579,8 @@
           <circle cx="150" cy="150" r="108" class="meter-glow" stroke-dasharray="${progress} ${circumference}"></circle>
           <circle cx="150" cy="150" r="108" class="meter-progress" stroke-dasharray="${progress} ${circumference}"></circle>
           <circle cx="150" cy="150" r="82" fill="url(#forgeCore)" class="meter-core"></circle>
-          <text x="150" y="124" font-family="'Inter'" font-size="10" font-weight="700" text-anchor="middle" fill="#67e8f9" letter-spacing="2.2">FORGE SCORE</text>
-          <text x="150" y="165" font-family="'Space Grotesk'" font-size="54" font-weight="800" text-anchor="middle" fill="#f8fafc">${safe}</text>
+          <text x="150" y="118" font-family="'Inter'" font-size="10" font-weight="700" text-anchor="middle" fill="#67e8f9" letter-spacing="3">FORGE SCORE</text>
+          <text x="150" y="176" font-family="'Space Grotesk'" font-size="56" font-weight="800" text-anchor="middle" fill="#f8fafc">${safe}</text>
         </svg>
       `;
     }
@@ -3182,8 +3754,10 @@
       renderMeter(currentScore);
       renderLineChart();
       renderRadar();
-      const insightText = document.getElementById('forgeInsightText');
-      if (insightText) insightText.textContent = buildInsightText();
+      renderPersonalizedQuote();
+      renderOverviewSparkline();
+      renderCommunityTrendChart();
+      renderBreakdownInsights();
 
       // Render tables
       renderTransactions();
@@ -3370,6 +3944,8 @@
 
       try {
         compareResults = { A: null, B: null };
+        walletInsight = null;
+        trendComparison = [];
         const response = await requestJson(`${API}/score`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -3395,16 +3971,18 @@
     }
 
     async function hydrateWalletData(wallet, scoreFallback) {
-      const [scoreRes, lbRes, txRes, breakdownRes] = await Promise.allSettled([
-        requestJson(`${API}/score/${wallet}`),
+      const [historyRes, lbRes, txRes, breakdownRes, insightRes, compareTrendRes] = await Promise.allSettled([
+        requestJson(`${API}/score-history/${wallet}`),
         requestJson(`${API}/leaderboard`),
         requestJson(`${API}/transactions/${wallet}`),
         requestJson(`${API}/breakdown/${wallet}`),
+        requestJson(`${API}/insight/${wallet}`),
+        requestJson(`${API}/trend-comparison/${wallet}`),
       ]);
 
       let nextHistory = [];
-      if (scoreRes.status === 'fulfilled') {
-        nextHistory = normalizeScoreHistory(scoreRes.value);
+      if (historyRes.status === 'fulfilled') {
+        nextHistory = normalizeScoreHistory(historyRes.value);
       }
       if (!nextHistory.length && typeof scoreFallback === 'number') {
         nextHistory = [{ score: clamp(scoreFallback, 300, 900), date: new Date().toISOString() }];
@@ -3415,6 +3993,8 @@
       leaderboard = lbRes.status === 'fulfilled' && Array.isArray(lbRes.value) ? lbRes.value : [];
       transactions = txRes.status === 'fulfilled' && Array.isArray(txRes.value) ? txRes.value : [];
       breakdown = breakdownRes.status === 'fulfilled' ? breakdownRes.value || {} : {};
+      walletInsight = insightRes.status === 'fulfilled' ? insightRes.value || null : null;
+      trendComparison = compareTrendRes.status === 'fulfilled' && Array.isArray(compareTrendRes.value) ? compareTrendRes.value : [];
     }
 
     // ════════════════════════════════════════ COMPARE ════════════════════════════════════════
@@ -3487,14 +4067,18 @@
     // ════════════════════════════════════════ NAVIGATION ════════════════════════════════════════
 
     function goLanding() {
+      document.body.classList.remove('app-mode');
       document.getElementById('landingPage').style.display = 'block';
       document.getElementById('appPage').classList.remove('active');
       currentWallet = '';
       compareResults = { A: null, B: null };
+      walletInsight = null;
+      trendComparison = [];
       renderCompareSummary();
     }
 
     function goApp() {
+      document.body.classList.add('app-mode');
       document.getElementById('landingPage').style.display = 'none';
       document.getElementById('appPage').classList.add('active');
 
@@ -3504,6 +4088,35 @@
 
       setActiveTab('overview');
       renderDashboard();
+    }
+
+    function handleLogout() {
+      try {
+        localStorage.removeItem('wallet');
+        localStorage.removeItem('connectedWallet');
+        sessionStorage.removeItem('wallet');
+        sessionStorage.removeItem('connectedWallet');
+        localStorage.removeItem('rf_wallet');
+        sessionStorage.removeItem('rf_wallet');
+      } catch (err) {
+        console.warn('Storage cleanup warning:', err);
+      }
+
+      if (sparklineChartInst) {
+        sparklineChartInst.destroy();
+        sparklineChartInst = null;
+      }
+      if (lineChartInst) {
+        lineChartInst.destroy();
+        lineChartInst = null;
+      }
+      if (communityTrendChartInst) {
+        communityTrendChartInst.destroy();
+        communityTrendChartInst = null;
+      }
+
+      goLanding();
+      window.location.href = 'index.html';
     }
 
     function setActiveTab(tab) {
@@ -3528,6 +4141,13 @@
       };
 
       document.getElementById('pageTitle').textContent = titleMap[tab] || 'Dashboard';
+
+      requestAnimationFrame(() => {
+        if (sparklineChartInst) sparklineChartInst.resize();
+        if (lineChartInst) lineChartInst.resize();
+        if (communityTrendChartInst) communityTrendChartInst.resize();
+        if (radarChartInst) radarChartInst.resize();
+      });
     }
 
     function toggleSidebar() {
@@ -3557,6 +4177,7 @@
     window.goLanding = goLanding;
     window.goApp = goApp;
     window.toggleSidebar = toggleSidebar;
+    window.handleLogout = handleLogout;
   </script>
 </body>
 </html>

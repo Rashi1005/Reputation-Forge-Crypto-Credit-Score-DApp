@@ -67,6 +67,146 @@ function generateBreakdownForWallet(wallet, walletScore) {
   };
 }
 
+function renderTemplate(template, context) {
+  return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, key) => {
+    const value = context[key];
+    return value === undefined || value === null ? '' : String(value);
+  });
+}
+
+function buildBreakdownInsights(row) {
+  const insights = [];
+  const txReliability = Number(row.tx_reliability ?? 0);
+  const stakingConsistency = Number(row.staking_consistency ?? 0);
+  const loanRepayment = Number(row.loan_repayment ?? 0);
+  const liquidityProvision = Number(row.liquidity_provision ?? 0);
+  const walletAge = Number(row.wallet_age ?? 0);
+  const riskyBehavior = Number(row.risky_behavior ? 1 : 0);
+
+  insights.push({
+    metric: 'TX Reliability',
+    icon: txReliability >= 25 ? '✅' : '⚠️',
+    text: txReliability >= 25
+      ? 'Strong — transactions rarely fail'
+      : 'Transaction reliability is still maturing — steady execution will improve trust',
+  });
+  insights.push({
+    metric: 'Staking',
+    icon: stakingConsistency < 10 ? '⚠️' : '✅',
+    text: stakingConsistency < 10
+      ? 'Low staking — consider locking assets for trust'
+      : 'Healthy staking activity supports long-term conviction',
+  });
+  insights.push({
+    metric: 'Loan Repayment',
+    icon: loanRepayment > 10 ? '✅' : '⚠️',
+    text: loanRepayment > 10
+      ? 'Reliable repayer — DeFi protocols will trust you'
+      : 'Repayment behavior is limited — consistent repayments improve confidence',
+  });
+  insights.push({
+    metric: 'Liquidity',
+    icon: liquidityProvision < 10 ? '⚠️' : '✅',
+    text: liquidityProvision < 10
+      ? 'Low liquidity activity — add to pools to boost score'
+      : 'Liquidity contribution is strong and boosts ecosystem trust',
+  });
+  insights.push({
+    metric: 'Wallet Age',
+    icon: walletAge < 10 ? 'ℹ️' : '✅',
+    text: walletAge < 10
+      ? 'Newer wallet — age builds credibility over time'
+      : 'Wallet age is established and adds credibility',
+  });
+  insights.push({
+    metric: 'Risk Score',
+    icon: riskyBehavior === 0 ? '🛡️' : '⚠️',
+    text: riskyBehavior === 0
+      ? 'Clean record — zero risky behavior flagged'
+      : 'Risk behavior detected — reducing risk events will strengthen trust',
+  });
+
+  return insights;
+}
+
+function buildWalletQuote({ wallet, score, transactionCounts }) {
+  const totalTx = transactionCounts.reduce((sum, row) => sum + Number(row.count || 0), 0);
+  const topRow = transactionCounts[0] || null;
+  const dominantType = topRow?.type || 'mixed';
+  const dominantCount = Number(topRow?.count || 0);
+  const liquidityCount = Number(transactionCounts.find((row) => row.type === 'liquidity-add')?.count || 0);
+  const stakeCount = Number(transactionCounts.find((row) => row.type === 'stake')?.count || 0);
+  const repaymentCount = Number(transactionCounts.find((row) => row.type === 'defi-repayment')?.count || 0);
+  const nftCount = Number(transactionCounts.find((row) => row.type === 'nft-purchase')?.count || 0);
+
+  if (Number(score) < 400 || totalTx === 0) {
+    return {
+      quoteType: 'early_spark',
+      dominantType: dominantType,
+      quote: 'Early days, but every forge begins with a spark. Your first steps are logged on-chain.',
+    };
+  }
+
+  const templates = {
+    'liquidity-add': {
+      quoteType: 'liquidity_champion',
+      template: "You're a liquidity champion — {{count}} pool contributions signal strong DeFi commitment.",
+    },
+    stake: {
+      quoteType: 'staking_conviction',
+      template: "Staking is your game — consistent locking shows long-term conviction.",
+    },
+    'defi-repayment': {
+      quoteType: 'repayment_discipline',
+      template: "Debt discipline stands out — {{count}} repayments keep your reputation resilient.",
+    },
+    'nft-purchase': {
+      quoteType: 'collector_flow',
+      template: "Creative capital flows through your wallet — {{count}} NFT purchases mark an active collector profile.",
+    },
+    transfer: {
+      quoteType: 'network_motion',
+      template: "You move value with intent — {{count}} transfers show active wallet circulation.",
+    },
+    mixed: {
+      quoteType: 'diversified_operator',
+      template: 'A diversified operator: staking, repayments, and liquidity — your profile screams reliability.',
+    },
+  };
+
+  const mixed = [liquidityCount, stakeCount, repaymentCount, nftCount].filter((count) => count > 0).length >= 3;
+  const selectedKey = mixed ? 'mixed' : dominantType;
+  const selected = templates[selectedKey] || templates.mixed;
+  return {
+    quoteType: selected.quoteType,
+    dominantType,
+    quote: renderTemplate(selected.template, { count: dominantCount, wallet }),
+  };
+}
+
+async function getWalletScore(wallet) {
+  const [rows] = await db.query(
+    `SELECT cs.score, cs.created_at FROM credit_scores cs
+     JOIN wallets w ON cs.wallet_id = w.id
+     WHERE w.address = ? ORDER BY cs.created_at DESC LIMIT 1`,
+    [wallet]
+  );
+  return rows[0] || null;
+}
+
+async function getTransactionCounts(wallet) {
+  const [rows] = await db.query(
+    `SELECT t.tx_type AS type, COUNT(*) AS count
+     FROM transactions t
+     JOIN wallets w ON t.wallet_id = w.id
+     WHERE w.address = ?
+     GROUP BY t.tx_type
+     ORDER BY count DESC`,
+    [wallet]
+  );
+  return rows || [];
+}
+
 // ─── ROUTES ──────────────────────────────────────────────────────────────────
 
 // POST /score — Calculate & save to MySQL
@@ -146,12 +286,116 @@ app.get('/score/:wallet', async (req, res) => {
   }
 });
 
+// GET /score-history/:wallet — Full chronological score history for sparkline and trend charts
+app.get('/score-history/:wallet', async (req, res) => {
+  const wallet = req.params.wallet;
+  if (!WALLET_REGEX.test(wallet)) {
+    return res.status(400).json({ error: 'Invalid wallet address' });
+  }
+
+  try {
+    const [rows] = await db.query(
+      `SELECT cs.score, cs.created_at
+       FROM credit_scores cs
+       JOIN wallets w ON cs.wallet_id = w.id
+       WHERE w.address = ?
+       ORDER BY cs.created_at ASC`,
+      [wallet]
+    );
+
+    res.json(rows.map((row) => ({
+      score: Number(row.score),
+      created_at: row.created_at,
+    })));
+  } catch (err) {
+    res.status(500).json({ error: 'Database error', details: err.message });
+  }
+});
+
+// GET /insight/:wallet — Personalized quote generated from transaction mix
+app.get('/insight/:wallet', async (req, res) => {
+  const wallet = req.params.wallet;
+  if (!WALLET_REGEX.test(wallet)) {
+    return res.status(400).json({ error: 'Invalid wallet address' });
+  }
+
+  try {
+    const scoreRow = await getWalletScore(wallet);
+    const score = Number(scoreRow?.score ?? 0);
+    const transactionCounts = await getTransactionCounts(wallet);
+    const insight = buildWalletQuote({ wallet, score, transactionCounts });
+    res.json({
+      wallet,
+      score,
+      ...insight,
+      transactionCounts,
+    });
+  } catch (err) {
+    res.status(500).json({ error: 'Database error', details: err.message });
+  }
+});
+
 // GET /leaderboard — Top 5 from MySQL via stored procedure
 app.get('/leaderboard', async (req, res) => {
   try {
     const [results] = await db.query('CALL GetLeaderboard(5)');
     const rows = results[0];
     res.json(rows.map(r => ({ wallet: r.wallet, score: r.top_score })));
+  } catch (err) {
+    res.status(500).json({ error: 'Database error', details: err.message });
+  }
+});
+
+// GET /trend-comparison/:wallet — User score vs community monthly average
+app.get('/trend-comparison/:wallet', async (req, res) => {
+  const wallet = req.params.wallet;
+  if (!WALLET_REGEX.test(wallet)) {
+    return res.status(400).json({ error: 'Invalid wallet address' });
+  }
+
+  try {
+    const [userRows] = await db.query(
+      `SELECT DATE_FORMAT(cs.created_at, '%Y-%m') AS month, ROUND(AVG(cs.score), 2) AS score
+       FROM credit_scores cs
+       JOIN wallets w ON cs.wallet_id = w.id
+       WHERE w.address = ?
+       GROUP BY DATE_FORMAT(cs.created_at, '%Y-%m')
+       ORDER BY month ASC`,
+      [wallet]
+    );
+
+    const [communityRows] = await db.query(
+      `SELECT DATE_FORMAT(created_at, '%Y-%m') AS month, ROUND(AVG(score), 2) AS score
+       FROM credit_scores
+       GROUP BY DATE_FORMAT(created_at, '%Y-%m')
+       ORDER BY month ASC`
+    );
+
+    const monthMap = new Map();
+    [...communityRows, ...userRows].forEach((row) => {
+      if (!monthMap.has(row.month)) {
+        monthMap.set(row.month, { month: row.month, userScore: null, communityAvg: null });
+      }
+    });
+
+    userRows.forEach((row) => {
+      monthMap.set(row.month, {
+        month: row.month,
+        userScore: Number(row.score),
+        communityAvg: monthMap.get(row.month)?.communityAvg ?? null,
+      });
+    });
+
+    communityRows.forEach((row) => {
+      monthMap.set(row.month, {
+        month: row.month,
+        userScore: monthMap.get(row.month)?.userScore ?? null,
+        communityAvg: Number(row.score),
+      });
+    });
+
+    const rows = [...monthMap.values()].sort((a, b) => a.month.localeCompare(b.month));
+    res.json(rows);
   } catch (err) {
     res.status(500).json({ error: 'Database error', details: err.message });
   }
@@ -205,7 +449,8 @@ app.get('/breakdown/:wallet', async (req, res) => {
       loanRepayment:          { name: "Loan Repayment",          score: r.loan_repayment, icon: "💰", color: "#10b981" },
       liquidityProvision:     { name: "Liquidity Provision",     score: r.liquidity_provision, icon: "📈", color: "#f43f5e" },
       walletAge:              { name: "Wallet Age",              score: r.wallet_age, icon: "⏳", color: "#3b82f6" },
-      riskyBehavior:          { name: "Risky Behavior",          score: r.risky_behavior ? -5 : 0, icon: "🎯", color: "#ef4444" }
+      riskyBehavior:          { name: "Risky Behavior",          score: r.risky_behavior ? -5 : 0, icon: "🎯", color: "#ef4444" },
+      insights: buildBreakdownInsights(r)
     });
   } catch (err) {
     res.status(500).json({ error: 'Database error', details: err.message });
